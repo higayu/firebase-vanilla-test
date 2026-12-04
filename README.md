@@ -1,30 +1,28 @@
-# Firebase Vanilla テスト
+# Firebase Hosting — Vanilla JavaScript
 
-Node.js 22 など Firebase CLI が対応する Node.js と npm を準備してください。PowerShell でこのフォルダを開きます。
+HTML・CSS・JavaScript を public 内で直接編集します。ビルド不要です。
+Node.js 22 以上を使用します。
+
+## 初期設定 (PowerShell)
 
 ```powershell
+Copy-Item .env.example .env
 npm install
 npm run login
 npm run setup
-npm run dev
 ```
 
-setup で Firebase Console に作成済みのテスト用プロジェクトを選び、エイリアスは default とします。http://localhost:5000 を開きます。Hosting の設定は同梱済みなので firebase init は不要です。
+.env に Firebase Console の Web アプリ設定を入力し、setup で同じプロジェクトを選択してください。
 
-## SDK の設定
-Firebase Console で Web アプリを登録し「script タグを使用する」を選択。firebaseConfig の値を public/js/firebase-config.js にコピーします。SDK バージョンも必要に応じて Console の表示に合わせてください。設定値は公開用 Web SDK のものだけを使用し、サービスアカウント秘密鍵は置かないでください。
+## 開発・公開
 
-## Firestore テスト（任意）
-専用のテスト用 Firebase プロジェクトで Authentication の匿名ログインを有効にし、Firestore データベースを作成します。Firestore のルール画面に firestore-test.rules の内容を設定して公開します。このルールは既存アプリ用ではありません。既存ルールを上書きしないでください。Hosting のローカルエミュレータからも実際の Firebase Auth / Firestore に接続するため、通信・使用量が発生します。
-
-画面で初期化 → 匿名ログイン → 保存 → 読み込み → 削除 → ログアウトを試します。匿名アカウントはログアウトしても自動削除されません。不要になったら Console から削除してください。
-
-## 公開
 ```powershell
+npm run dev
 npm run deploy
 ```
 
-表示された Hosting URL を開きます。公開対象は public のみ。ビルド不要です。Firestore ルールは deploy コマンドでは変更されません。
+設定だけ生成: `npm run config`。開発起動前と Hosting の predeploy で自動生成します。
+.env は public の外にあり公開されません。生成された Web SDK 設定は公開されるため秘密鍵は入れないでください。
+既に Git 追跡済みの設定ファイルは `git rm --cached public/js/firebase-config.js` で追跡を解除してください。
 
-## 注意
-SDK バージョンは固定した例です。実際の Firebase プロジェクトへの接続・デプロイは利用者の設定後に実施してください。
+匿名認証と Firestore のテストには専用テストプロジェクトで匿名認証を有効にし、Firestore を作成し、firestore-test.rules を確認して設定してください。既存ルールは上書きしないでください。Hosting のみのデプロイではルールは変更されません。ローカル Hosting からも実際の Auth / Firestore に接続します。

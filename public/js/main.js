@@ -10,7 +10,7 @@ function update(user){
 $('init').onclick = async () => {
   $('init').disabled = true;
   try {
-    if(firebaseConfig.apiKey === 'YOUR_API_KEY' || firebaseConfig.projectId === 'YOUR_PROJECT_ID') throw new Error('js/firebase-config.js に Firebase の設定値を入力してください。');
+    if(firebaseConfig.apiKey === 'YOUR_API_KEY' || firebaseConfig.projectId === 'YOUR_PROJECT_ID') throw new Error('.env に Firebase の設定値を入力して npm run config を実行してください。');
     const base = `https://www.gstatic.com/firebasejs/${sdkVersion}/`;
     const [appApi,a,s] = await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
     const app = appApi.getApps().length ? appApi.getApp() : appApi.initializeApp(firebaseConfig);
