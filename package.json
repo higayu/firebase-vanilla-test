@@ -8,7 +8,8 @@
     "login": "firebase login",
     "setup": "firebase use --add",
     "config": "node scripts/generate-config.cjs",
-    "predev": "npm run config"
+    "predev": "npm run config",
+    "deploy:rules": "firebase deploy --only firestore:rules"
   },
   "devDependencies": {
     "firebase-tools": "^14.0.0"

@@ -8,6 +8,21 @@
     ],
     "predeploy": [
       "npm run config"
+    ],
+    "headers": [
+      {
+        "source": "**/*.@(html|js)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      }
     ]
+  },
+  "firestore": {
+    "rules": "firestore-test.rules",
+    "indexes": "firestore.indexes.json"
   }
 }

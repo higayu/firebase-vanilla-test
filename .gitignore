@@ -4,4 +4,4 @@
 .env*
 node_modules/
 !.env.example
-public/js/firebase-config.js
+/public/js/firebase-config.js
