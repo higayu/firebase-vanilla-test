@@ -12,6 +12,7 @@ for (const [key, suffix] of Object.entries(fields)) {
   if (!value && key !== 'measurementId') throw new Error(`${name} が未設定です。`);
   if (value) config[key] = value;
 }
+if (/^https?:\/\//i.test(config.authDomain) || /[/:]/.test(config.authDomain)) throw new Error('FIREBASE_AUTH_DOMAIN は https:// やパスを含まないホスト名にしてください。');
 const version = env.FIREBASE_SDK_VERSION?.trim();
 if (!version || !/^\d+\.\d+\.\d+$/.test(version)) throw new Error('FIREBASE_SDK_VERSION を確認してください。');
 fs.writeFileSync(path.join(root,'public/js/firebase-config.js'), `// Auto-generated from .env\nexport const firebaseConfig = ${JSON.stringify(config,null,2)};\nexport const sdkVersion = ${JSON.stringify(version)};\n`);

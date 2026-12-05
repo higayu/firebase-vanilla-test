@@ -9,7 +9,8 @@
     "setup": "firebase use --add",
     "config": "node scripts/generate-config.cjs",
     "predev": "npm run config",
-    "deploy:rules": "firebase deploy --only firestore:rules"
+    "deploy:rules": "firebase deploy --only firestore:rules",
+    "predeploy": "npm run config"
   },
   "devDependencies": {
     "firebase-tools": "^14.0.0"
