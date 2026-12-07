@@ -45,21 +45,44 @@ async function loadSprites(){
     sprites[kind]=await Promise.all(Array.from({length:total},(_,i)=>loadImage(`assets/${kind}_${String(i+1).padStart(2,"0")}.png`)));
   }
 }
-function setKey(key,pressed){if(pressed)keys.add(key);else keys.delete(key);}
-window.addEventListener("keydown",e=>{
-  const k=e.code;
-  if(["ArrowUp","ArrowLeft","ArrowRight","Space","KeyA","KeyD","KeyW"].includes(k)){e.preventDefault();setKey(k,true);}
+// キーボードとタッチを独立して管理する
+const keyboardKeys = new Set();
+const pointers = new Map();
+function syncKeys(){
+  keys.clear();
+  for(const key of keyboardKeys) keys.add(key);
+  for(const {key} of pointers.values()) keys.add(key);
+  for(const btn of document.querySelectorAll('[data-key]')){
+    btn.classList.toggle('pressed', [...pointers.values()].some(p=>p.btn===btn));
+  }
+}
+function clearInput(){keyboardKeys.clear();pointers.clear();syncKeys();}
+window.addEventListener('keydown',e=>{
+  if(['ArrowUp','ArrowLeft','ArrowRight','Space','KeyA','KeyD','KeyW'].includes(e.code)){
+    if(e.target.closest('button,a,input,textarea,select') && ['Space','ArrowUp'].includes(e.code)) return;
+    e.preventDefault();keyboardKeys.add(e.code);syncKeys();
+  }
 });
-window.addEventListener("keyup",e=>setKey(e.code,false));
-window.addEventListener("blur",()=>keys.clear());
-for(const btn of document.querySelectorAll("[data-key]")){
-  const key=btn.dataset.key;
-  btn.addEventListener("pointerdown",e=>{e.preventDefault();btn.setPointerCapture(e.pointerId);setKey(key,true);});
-  for(const ev of ["pointerup","pointercancel","lostpointercapture"]){btn.addEventListener(ev,()=>setKey(key,false));}
+window.addEventListener('keyup',e=>{keyboardKeys.delete(e.code);syncKeys();});
+window.addEventListener('blur',clearInput);
+window.addEventListener('pagehide',clearInput);
+window.addEventListener('orientationchange',clearInput);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput();});
+for(const btn of document.querySelectorAll('[data-key]')){
+  btn.addEventListener('pointerdown',e=>{
+    if(e.button!==0 || finished)return;
+    e.preventDefault();
+    btn.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId,{key:btn.dataset.key,btn});syncKeys();
+  });
+  for(const ev of ['pointerup','pointercancel','lostpointercapture']){
+    btn.addEventListener(ev,e=>{pointers.delete(e.pointerId);syncKeys();});
+  }
+  btn.addEventListener('contextmenu',e=>e.preventDefault());
 }
 function resetGame(){
   Object.assign(player,{x:65,y:FLOOR-SIZE,vx:0,vy:0,facing:1,onGround:true,animTime:0});
-  cameraX=0;keys.clear();collected=0;finished=false;elapsed=0;
+  cameraX=0;clearInput();collected=0;finished=false;elapsed=0;
   stars=starPositions.map(([x,y])=>({x,y,collected:false}));
   messageEl.hidden=true;
   scoreEl.textContent=`⭐ ${collected} / ${stars.length}`;
@@ -102,7 +125,7 @@ function update(dt){
     }
   }
   if(collected===stars.length){
-    finished=true;keys.clear();player.vx=0;
+    finished=true;clearInput();player.vx=0;
     messageEl.hidden=false;
     messageEl.textContent=`🎉 クリア！ 全${stars.length}個の星を集めました（${elapsed.toFixed(1)}秒）`;
   }

@@ -3,3 +3,29 @@
 #score{background:#fff2bd;padding:8px 12px;border-radius:12px;color:#805216;font-size:17px}.clear-message{background:#fff1b4;color:#624308;font-weight:800;text-align:center;padding:13px;border-radius:12px;margin-top:12px}.clear-message[hidden]{display:none}
 
 [hidden]{display:none!important}
+
+/* スマホ操作：左手で移動、右手でジャンプ */
+.play-area{min-width:0}
+.touch-controls{justify-content:space-between;align-items:stretch;gap:12px;touch-action:none;-webkit-touch-callout:none;user-select:none}
+.move-controls{display:flex;gap:8px;flex:1;max-width:340px}
+.touch-controls button{min-width:0;min-height:60px;touch-action:none;-webkit-tap-highlight-color:transparent}
+.move-controls button{flex:1}
+.touch-controls .jump-button{flex:0 1 36%;max-width:200px}
+.touch-controls button.pressed{background:#91b9db;transform:translateY(2px);box-shadow:inset 0 2px 5px #20394c44}
+.touch-controls .jump-button.pressed{background:#eea55d}
+@media (max-width:700px), (pointer:coarse){
+ .wrap{padding:10px max(10px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+ header p{font-size:13px;margin:5px 0} .hud{margin:8px 0;gap:6px} #coordinates{display:none}
+ .game-shell{border-width:2px;border-radius:9px} .touch-controls{margin-top:10px}
+ .touch-controls button{font-size:clamp(13px,3.8vw,18px);padding:8px 5px;min-height:64px}
+ .help{margin-top:18px;font-size:14px}
+}
+@media (orientation:landscape) and (max-height:600px) and (pointer:coarse){
+ .wrap{max-width:none;padding-top:max(4px,env(safe-area-inset-top))}
+ header{display:flex;align-items:center;gap:12px} header h1{font-size:16px} header p{display:none} header a{font-size:12px}
+ .hud{margin:4px 0;font-size:12px} #score{font-size:14px;padding:3px 8px} .hud button{padding:5px 10px}
+ .play-area{display:flex;flex-direction:column;align-items:center}
+ .game-shell{width:min(100%,calc((100vh - 145px) * 16 / 9));width:min(100%,calc((100dvh - 145px) * 16 / 9))}
+ .touch-controls{width:100%;margin-top:5px} .touch-controls button{min-height:48px;font-size:15px}
+ .help{margin-top:14px}
+}
